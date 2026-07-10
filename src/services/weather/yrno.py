@@ -4,12 +4,12 @@ import requests
 
 def get_coordinates_by_city(city_name):
     """Converts a city name into latitude and longitude using OpenStreetMap's Nominatim API."""
-    geocode_url = "https://nominatim.openstreetmap.org/search"
+    geocode_url = 'https://nominatim.openstreetmap.org/search'
 
     # Nominatim also strictly requires a custom User-Agent to avoid 403 errors
-    headers = {"User-Agent": "MyWeatherApp/1.0 (contact: rnetuka@ibm.com)"}
+    headers = {'User-Agent': 'MyWeatherApp/1.0 (contact: rnetuka@ibm.com)'}
 
-    params = {"q": city_name, "format": "json", "limit": 1}
+    params = {'q': city_name, 'format': 'json', 'limit': 1}
 
     try:
         response = requests.get(geocode_url, params=params, headers=headers)
@@ -17,15 +17,15 @@ def get_coordinates_by_city(city_name):
         data = response.json()
 
         if data:
-            lat = float(data[0]["lat"])
-            lon = float(data[0]["lon"])
+            lat = float(data[0]['lat'])
+            lon = float(data[0]['lon'])
             return lat, lon
         else:
             print(f"Could not find coordinates for city: '{city_name}'")
             return None, None
 
     except requests.exceptions.RequestException as e:
-        print(f"Geocoding failed: {e}")
+        print(f'Geocoding failed: {e}')
         return None, None
 
 
@@ -39,9 +39,9 @@ def get_weather_conditions(location: str) -> str:
 
     # Step 2: Query Yr.no API with the coordinates
     # We truncate coordinates to 4 decimal places as recommended by Yr.no for better caching performance
-    weather_url = f"https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={round(lat, 4)}&lon={round(lon, 4)}"
+    weather_url = f'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={round(lat, 4)}&lon={round(lon, 4)}'
 
-    headers = {"User-Agent": 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36'}
+    headers = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36'}
 
     result = '['
 
@@ -52,27 +52,27 @@ def get_weather_conditions(location: str) -> str:
 
         today_str = datetime.date.today().isoformat()
 
-        timeseries = weather_data["properties"]["timeseries"]
+        timeseries = weather_data['properties']['timeseries']
         for period in timeseries:
-            time_str = period["time"]
+            time_str = period['time']
 
             # Filter for today's date entries
             if time_str.startswith(today_str):
-                display_time = time_str.split("T")[1][:5]
+                display_time = time_str.split('T')[1][:5]
 
-                instant_details = period["data"]["instant"]["details"]
-                temp = instant_details.get("air_temperature")
+                instant_details = period['data']['instant']['details']
+                temp = instant_details.get('air_temperature')
 
-                next_hour = period["data"].get("next_1_hours")
+                next_hour = period['data'].get('next_1_hours')
                 rain = (
-                    next_hour["details"].get("precipitation_amount")
+                    next_hour['details'].get('precipitation_amount')
                     if next_hour
                     else 0.0
                 )
                 condition = (
-                    next_hour["summary"].get("symbol_code")
+                    next_hour['summary'].get('symbol_code')
                     if next_hour
-                    else "N/A"
+                    else 'N/A'
                 )
 
                 result += '{\n'
@@ -85,5 +85,5 @@ def get_weather_conditions(location: str) -> str:
         return result
 
     except requests.exceptions.RequestException as ex:
-        print(f"An error occurred fetching weather data: {ex}")
+        print(f'An error occurred fetching weather data: {ex}')
         return '{}'

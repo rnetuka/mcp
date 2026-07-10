@@ -1,4 +1,6 @@
 from fastmcp import FastMCP
+from services.system_info import get_system_info
+from services.timezones import get_local_time
 from services.weather import yrno
 from services.web_scraper import scrape
 from services.web_searcher import search_urls
@@ -27,6 +29,18 @@ async def generate_search_urls(query: str, n: int=1) -> list[str]:
 @mcp.tool(description='Scrape a web page for content')
 async def web_scrape(url: str) -> str:
     return scrape(url)
+
+
+@mcp.tool(description='Get system information - CPU, GPU, RAM etc.')
+def get_system_info() -> str:
+    system_info = get_system_info()
+    return str(system_info)
+
+
+@mcp.tool(description='Get local time for location')
+def get_local_time(location: str) -> str:
+    info = get_local_time(location)
+    return str(info)
 
 
 if __name__ == '__main__':
